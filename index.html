@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Noir ou Blanc ? — mood</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --black: #0d0d0d;
+  --white: #f7f5f2;
+  --gold: #c9a96e;
+  --gold-light: rgba(201,169,110,0.15);
+  --gray: #888;
+}
+
+html, body {
+  height: 100%; overflow: hidden;
+  font-family: 'Inter', sans-serif;
+  background: var(--black);
+  color: var(--white);
+}
+
+/* SCREENS */
+.screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 32px 24px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.screen.active { opacity: 1; pointer-events: all; }
+
+/* LOGO */
+.logo {
+  position: fixed; top: 16px; left: 0; right: 0;
+  text-align: center; z-index: 100;
+}
+.logo img {
+  height: 28px; width: auto; opacity: 0.85;
+}
+
+/* PROGRESS DOTS */
+.dots {
+  position: fixed; bottom: 28px; left: 0; right: 0;
+  display: flex; justify-content: center; gap: 6px; z-index: 100;
+}
+.dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(255,255,255,0.15); transition: all 0.3s;
+}
+.dot.done { background: var(--gold); }
+.dot.current { background: var(--white); width: 18px; border-radius: 3px; }
+
+/* ── INTRO ── */
+#intro { text-align: center; }
+.intro-label {
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 28px;
+}
+.intro-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(48px, 12vw, 80px); font-weight: 300; line-height: 1;
+  margin-bottom: 24px; letter-spacing: -1px;
+}
+.intro-title span { display: block; }
+.intro-title .ou {
+  font-style: italic; font-size: 0.55em; color: var(--gold);
+  display: block; margin: 6px 0;
+}
+.intro-sub {
+  font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.6;
+  max-width: 320px; margin: 0 auto 40px;
+}
+.start-btn {
+  padding: 14px 40px; background: var(--white); color: var(--black);
+  border: none; font-size: 13px; font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; cursor: pointer; border-radius: 2px;
+  transition: all 0.2s; font-family: 'Inter', sans-serif;
+}
+.start-btn:hover { background: var(--gold); color: var(--white); }
+
+.intro-gift {
+  margin-top: 24px; font-size: 13px; color: rgba(255,255,255,0.45);
+  letter-spacing: 0.2px; line-height: 1.5;
+}
+.intro-gift strong { color: var(--gold); font-weight: 600; }
+.intro-gift-icon { margin-right: 6px; }
+
+/* ── QUESTION ── */
+#question-screen { justify-content: space-between; padding-top: 80px; padding-bottom: 80px; }
+.q-number {
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,0.3); align-self: flex-start; margin-bottom: 0;
+}
+.q-body { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 480px; }
+.q-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(26px, 6vw, 42px); font-weight: 300; line-height: 1.3;
+  text-align: center; margin-bottom: 12px; letter-spacing: -0.3px;
+}
+.q-sub {
+  font-size: 12px; color: rgba(255,255,255,0.35); text-align: center;
+  font-style: italic; margin-bottom: 48px; line-height: 1.5;
+}
+
+/* CHOICES */
+.choices { display: flex; gap: 12px; width: 100%; max-width: 400px; align-self: center; }
+.choice-btn {
+  flex: 1; padding: 18px 12px; border: 1px solid rgba(255,255,255,0.2);
+  background: transparent; color: var(--white); font-size: 12px; font-weight: 500;
+  line-height: 1.45; cursor: pointer;
+  transition: all 0.2s; font-family: 'Cormorant Garamond', serif;
+  font-size: 15px; font-style: italic;
+  border-radius: 2px; text-align: center;
+}
+.choice-btn.noir { border-color: rgba(255,255,255,0.15); }
+.choice-btn.blanc { background: var(--white); color: var(--black); border-color: var(--white); }
+.choice-btn:hover.noir { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.05); }
+.choice-btn:hover.blanc { background: rgba(247,245,242,0.85); }
+.choice-btn:active { transform: scale(0.97); }
+
+/* ── REVEAL ── */
+#reveal-screen { text-align: center; justify-content: space-between; padding-top: 80px; padding-bottom: 80px; }
+
+.reveal-body { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 480px; }
+
+.reveal-choice {
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,0.3); margin-bottom: 24px;
+}
+.reveal-choice span { color: var(--white); }
+
+/* GRADIENT BAR */
+.gradient-bar-wrap { margin: 0 auto 12px; width: 100%; max-width: 340px; }
+.gradient-labels { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 8px; }
+.gradient-bar {
+  height: 8px; border-radius: 4px;
+  background: linear-gradient(to right, #111, #555, var(--gold), #e0e0e0, #f5f5f5);
+  position: relative;
+}
+.gradient-marker {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2.5px solid var(--white); background: var(--gold);
+  box-shadow: 0 0 12px rgba(201,169,110,0.6);
+  transition: left 1s cubic-bezier(.34,1.56,.64,1);
+}
+.gradient-pct {
+  text-align: center; font-size: 11px; color: rgba(255,255,255,0.4);
+  margin-top: 8px; font-style: italic;
+}
+
+/* MOOD INSIGHT */
+.mood-divider {
+  width: 30px; height: 1px; background: var(--gold); margin: 28px auto 20px;
+  opacity: 0.6;
+}
+.mood-label {
+  font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 12px; opacity: 0.8;
+}
+.mood-insight {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(17px, 4vw, 22px); font-weight: 300; font-style: italic;
+  line-height: 1.5; color: rgba(255,255,255,0.85); max-width: 340px; margin: 0 auto;
+}
+
+.next-btn {
+  margin-top: 36px; padding: 12px 32px; background: transparent;
+  border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.6);
+  font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+  border-radius: 2px;
+}
+.next-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ── RESULT ── */
+#result-screen { text-align: center; overflow-y: auto; }
+.result-inner { max-width: 400px; width: 100%; padding: 80px 0 100px; }
+
+.result-label {
+  font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 20px;
+}
+.result-score {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(60px, 18vw, 100px); font-weight: 300; line-height: 1;
+  background: linear-gradient(135deg, #c9a96e, #f0e0c0, #c9a96e);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 8px;
+}
+.result-score-label {
+  font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.4); margin-bottom: 32px;
+}
+.result-type {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(22px, 6vw, 32px); font-weight: 400;
+  margin-bottom: 12px; letter-spacing: -0.3px;
+}
+.result-desc {
+  font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.7;
+  margin-bottom: 40px;
+}
+
+/* NUANCE PALETTE */
+.palette-wrap { margin: 0 auto 40px; max-width: 280px; }
+.palette-bar {
+  height: 6px; border-radius: 3px; margin-bottom: 8px;
+}
+.palette-label { font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 1px; }
+
+/* COLLECTION REVEAL */
+.collection-divider {
+  width: 1px; height: 40px; background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  margin: 0 auto 28px;
+}
+
+/* VOUCHER */
+.voucher {
+  width: 100%; max-width: 320px; margin: 0 auto 28px;
+  border: 1px solid rgba(201,169,110,0.4); border-radius: 4px;
+  overflow: hidden;
+}
+.voucher-top {
+  padding: 22px 20px 18px; text-align: center;
+  background: rgba(201,169,110,0.06);
+}
+.voucher-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 10px;
+}
+.voucher-amount {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px; font-weight: 300; color: var(--white); line-height: 1;
+  letter-spacing: -1px; margin-bottom: 8px;
+}
+.voucher-condition {
+  font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 0.5px;
+}
+.voucher-sep {
+  display: flex; align-items: center; gap: 0;
+  position: relative; padding: 0 12px;
+}
+.voucher-sep-line { flex: 1; height: 1px; background: rgba(201,169,110,0.2); }
+.voucher-sep-dots {
+  display: flex; gap: 4px; padding: 0 8px;
+}
+.voucher-sep-dots span {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--black); border: 1px solid rgba(201,169,110,0.3);
+}
+.voucher-bottom {
+  padding: 16px 20px 18px; text-align: center;
+}
+.voucher-code {
+  font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 700;
+  letter-spacing: 6px; color: var(--gold); margin-bottom: 6px;
+}
+.voucher-hint {
+  font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 0.5px;
+}
+
+.cta-btn {
+  display: inline-block; padding: 16px 36px; background: var(--gold);
+  color: var(--black); font-size: 12px; font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; cursor: pointer; text-decoration: none;
+  transition: all 0.2s; font-family: 'Inter', sans-serif; border-radius: 2px; border: none;
+}
+.cta-btn:hover { background: #d4b87a; }
+
+.share-btn {
+  display: block; margin: 14px auto 0; padding: 12px 28px;
+  background: transparent; border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.5); font-size: 11px; letter-spacing: 2px;
+  text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+  font-family: 'Inter', sans-serif; border-radius: 2px;
+}
+.share-btn:hover { border-color: rgba(255,255,255,0.4); color: rgba(255,255,255,0.8); }
+
+.replay-btn {
+  display: block; margin: 12px auto 0; background: none; border: none;
+  color: rgba(255,255,255,0.25); font-size: 11px; cursor: pointer;
+  font-family: 'Inter', sans-serif; text-decoration: underline;
+}
+
+/* BG particles */
+.bg-particles {
+  position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+}
+.particle {
+  position: absolute; width: 1px; height: 1px; background: var(--gold);
+  border-radius: 50%; opacity: 0;
+  animation: float linear infinite;
+}
+@keyframes float {
+  0%   { opacity: 0; transform: translateY(0) scale(0); }
+  10%  { opacity: 0.4; }
+  90%  { opacity: 0.1; }
+  100% { opacity: 0; transform: translateY(-100vh) scale(1.5); }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-particles" id="particles"></div>
+<div class="logo"><img src="https://www.yourmood.net/cdn/shop/files/logo_mood_BLANC_c73c5823-ac39-4e66-8260-06834109fda9.png?v=1657042285" alt="mood"></div>
+<div class="dots" id="dots"></div>
+
+<!-- INTRO -->
+<div class="screen active" id="intro">
+  <div class="intro-label">Un jeu mood</div>
+  <h1 class="intro-title">
+    <span>Noir</span>
+    <span class="ou">ou</span>
+    <span>Blanc ?</span>
+  </h1>
+  <p class="intro-sub">Prends ton temps, réfléchis —<br>ce sont de vraies questions à se poser de nos jours.</p>
+  <button class="start-btn" onclick="startGame()">Commencer</button>
+  <div class="intro-gift">
+    <span class="intro-gift-icon">🎁</span>
+    Attrape un bon cadeau de <strong>Fr. 20.–</strong> à la fin
+  </div>
+</div>
+
+<!-- QUESTION -->
+<div class="screen" id="question-screen">
+  <div class="q-number" id="qNumber">Question 1 / 8</div>
+  <div class="q-body">
+    <div class="q-text" id="qText"></div>
+    <div class="q-sub" id="qSub"></div>
+    <div class="choices">
+      <button class="choice-btn noir" id="choiceNoir" onclick="answer('noir')"></button>
+      <button class="choice-btn blanc" id="choiceBlanc" onclick="answer('blanc')"></button>
+    </div>
+  </div>
+</div>
+
+<!-- REVEAL -->
+<div class="screen" id="reveal-screen">
+  <div class="reveal-body">
+    <div class="reveal-choice">Tu as répondu : <span id="revealChoice"></span></div>
+
+    <div class="gradient-bar-wrap">
+      <div class="gradient-labels"><span>■ Noir</span><span>Blanc □</span></div>
+      <div class="gradient-bar">
+        <div class="gradient-marker" id="gradientMarker" style="left:10%"></div>
+      </div>
+      <div class="gradient-pct" id="gradientPct"></div>
+    </div>
+
+    <div class="mood-divider"></div>
+    <div class="mood-label">mood dit</div>
+    <div class="mood-insight" id="moodInsight"></div>
+
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Continuer →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="result-screen">
+  <div class="result-inner">
+    <div class="result-label">Ton niveau de nuance</div>
+    <div class="result-score" id="resultScore">—</div>
+    <div class="result-score-label">% nuancé(e)</div>
+    <div class="result-type" id="resultType"></div>
+    <div class="result-desc" id="resultDesc"></div>
+
+    <div class="palette-wrap">
+      <div class="palette-bar" id="paletteFill"></div>
+      <div class="palette-label" id="paletteLabel"></div>
+    </div>
+
+    <div class="collection-divider"></div>
+
+    <div class="voucher">
+      <div class="voucher-top">
+        <div class="voucher-brand">mood</div>
+        <div class="voucher-amount">Fr. 20.–</div>
+        <div class="voucher-condition">dès Fr. 60.– d'achat · valable aujourd'hui</div>
+      </div>
+      <div class="voucher-sep">
+        <div class="voucher-sep-line"></div>
+        <div class="voucher-sep-dots">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="voucher-sep-line"></div>
+      </div>
+      <div class="voucher-bottom">
+        <div class="voucher-code">NUANCE20</div>
+        <div class="voucher-hint">à saisir au moment du paiement</div>
+      </div>
+    </div>
+
+    <a class="cta-btn" href="https://yourmood.net" target="_blank">
+      Aller sur yourmood.net →
+    </a>
+    <button class="share-btn" onclick="shareResult()">Partager mon résultat</button>
+    <button class="replay-btn" onclick="replay()">Recommencer</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const QUESTIONS = [
+  {
+    text: "Un mensonge bienveillant... est-ce encore un mensonge ?",
+    noir: "Un mensonge reste un mensonge.",
+    blanc: "Parfois, c'est une façon d'aimer.",
+    markerPct: 62,
+    pctText: "62% des gens hésitent vraiment ici.",
+    insight: "In the mood for... les vérités imparfaites qui font quand même du bien.",
+  },
+  {
+    text: "Peut-on admirer l'œuvre sans approuver la personne ?",
+    noir: "Impossible de séparer les deux.",
+    blanc: "L'art appartient à ceux qui le reçoivent.",
+    markerPct: 48,
+    pctText: "La moitié du monde est déchirée sur cette question.",
+    insight: "In the mood for... admirer sans condition.",
+  },
+  {
+    text: "Les gens changent vraiment ?",
+    noir: "On revient toujours à ce qu'on est.",
+    blanc: "Tout le monde peut se réinventer.",
+    markerPct: 55,
+    pctText: "55% y croient — avec des conditions.",
+    insight: "In the mood for... se réinventer, encore.",
+  },
+  {
+    text: "Pardonner, c'est forcément oublier ?",
+    noir: "Pardonner sans oublier, ça n'existe pas.",
+    blanc: "On peut avancer sans tout effacer.",
+    markerPct: 70,
+    pctText: "70% pensent que les deux peuvent coexister.",
+    insight: "In the mood for... avancer avec ses cicatrices.",
+  },
+  {
+    text: "La force, c'est ne jamais montrer ses doutes ?",
+    noir: "Le doute, ça se cache.",
+    blanc: "Le doute, ça s'assume.",
+    markerPct: 75,
+    pctText: "75% pensent que douter est une forme de force.",
+    insight: "In the mood for... la vulnérabilité qui devient quelque chose de beau.",
+  },
+  {
+    text: "Qui a le droit de décider qu'une personne est finie ?",
+    noir: "Ceux qu'elle a blessés.",
+    blanc: "Personne ne devrait avoir ce pouvoir.",
+    markerPct: 52,
+    pctText: "La question qui divise le plus — personne n'est à l'aise ici.",
+    insight: "In the mood for... laisser les gens se définir eux-mêmes.",
+  },
+  {
+    text: "Le silence, c'est de la lâcheté ?",
+    noir: "Se taire, c'est laisser faire.",
+    blanc: "Parfois, le silence est l'acte le plus fort.",
+    markerPct: 45,
+    pctText: "Les avis sont partagés — presque exactement.",
+    insight: "In the mood for... ce qui se dit sans mots.",
+  },
+  {
+    text: "Noir ou blanc — ça existe vraiment ?",
+    noir: "Il faut savoir trancher.",
+    blanc: "Tout est toujours plus complexe.",
+    markerPct: 82,
+    pctText: "82% finissent par atterrir ici.",
+    insight: "In the mood for... la nuance, enfin.",
+  },
+];
+
+const PROFILES = [
+  { min: 0, max: 30, type: "L'instinctif(ve)", desc: "Tu tranches vite et net. Les demi-mesures t'épuisent. C'est une force — et une invitation à parfois laisser entrer l'inattendu.", gradient: "linear-gradient(to right, #1a1a1a, #555)" },
+  { min: 31, max: 55, type: "L'ancré(e)", desc: "Tu as des convictions solides, mais tu sais les remettre en question quand la réalité l'exige. Rare et précieux.", gradient: "linear-gradient(to right, #2a2a2a, #c9a96e)" },
+  { min: 56, max: 75, type: "Le/la nuancé(e)", desc: "Tu navigues naturellement entre les extrêmes. Tu vois plusieurs vérités à la fois — c'est inconfortable et c'est exactement ça, la profondeur.", gradient: "linear-gradient(to right, #c9a96e, #d4b87a, #e8d5a3)" },
+  { min: 76, max: 100, type: "L'entre-deux", desc: "Tu es chez toi dans la complexité. Les réponses simples te semblent toujours un peu suspectes. Tu as probablement raison.", gradient: "linear-gradient(to right, #c9a96e, #e8d5a3, #f5f5f5)" },
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+
+let currentQ = 0;
+let answers = [];
+
+// ─── PARTICLES ────────────────────────────────────────────────────────────────
+
+(function initParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.bottom = '-10px';
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.animationDelay = (Math.random() * 15) + 's';
+    p.style.width = p.style.height = (Math.random() > 0.5 ? '1px' : '2px');
+    container.appendChild(p);
+  }
+})();
+
+// ─── DOTS ─────────────────────────────────────────────────────────────────────
+
+function renderDots() {
+  const container = document.getElementById('dots');
+  container.innerHTML = '';
+  QUESTIONS.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < currentQ ? ' done' : i === currentQ ? ' current' : '');
+    container.appendChild(d);
+  });
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame() {
+  currentQ = 0;
+  answers = [];
+  loadQuestion();
+  showScreen('question-screen');
+}
+
+function loadQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('qNumber').textContent = `Question ${currentQ + 1} / ${QUESTIONS.length}`;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('qSub').textContent = '';
+  document.getElementById('choiceNoir').textContent = q.noir;
+  document.getElementById('choiceBlanc').textContent = q.blanc;
+  renderDots();
+}
+
+function answer(choice) {
+  answers.push(choice);
+  const q = QUESTIONS[currentQ];
+
+  // Reveal screen
+  document.getElementById('revealChoice').textContent = choice === 'noir' ? q.noir : q.blanc;
+  document.getElementById('moodInsight').textContent = q.insight;
+  document.getElementById('gradientPct').textContent = q.pctText;
+
+  // Update next button text
+  const isLast = currentQ === QUESTIONS.length - 1;
+  document.getElementById('nextBtn').textContent = isLast ? 'Voir mon résultat →' : 'Continuer →';
+
+  showScreen('reveal-screen');
+
+  // Animate marker
+  setTimeout(() => {
+    document.getElementById('gradientMarker').style.left = q.markerPct + '%';
+  }, 200);
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) {
+    showResult();
+  } else {
+    loadQuestion();
+    // Reset marker
+    document.getElementById('gradientMarker').style.left = '10%';
+    showScreen('question-screen');
+  }
+}
+
+// ─── RESULT ───────────────────────────────────────────────────────────────────
+
+function showResult() {
+  // Calculate nuance score
+  // Score based on mix: more mixed = more nuanced
+  const noirCount = answers.filter(a => a === 'noir').length;
+  const blancCount = answers.filter(a => a === 'blanc').length;
+  const total = answers.length;
+  // Nuance score: 0 if all same, 100 if perfectly mixed
+  const mixRatio = Math.min(noirCount, blancCount) / (total / 2);
+  // Add some "middle" bonus: answers to Q8 (last) being nuanced
+  const baseScore = Math.round(mixRatio * 100);
+  // Map to 25-95 range to feel real
+  const score = Math.max(22, Math.min(95, Math.round(25 + baseScore * 0.7)));
+
+  const profile = PROFILES.find(p => score >= p.min && score <= p.max) || PROFILES[2];
+
+  document.getElementById('resultScore').textContent = score;
+  document.getElementById('resultType').textContent = profile.type;
+  document.getElementById('resultDesc').textContent = profile.desc;
+
+  const paletteFill = document.getElementById('paletteFill');
+  paletteFill.style.background = profile.gradient;
+  paletteFill.style.height = '8px';
+  paletteFill.style.borderRadius = '4px';
+  document.getElementById('paletteLabel').textContent = `Ta palette · ${noirCount} noir${noirCount > 1 ? 's' : ''} · ${blancCount} blanc${blancCount > 1 ? 's' : ''}`;
+
+  renderDots();
+  showScreen('result-screen');
+}
+
+function shareResult() {
+  const score = document.getElementById('resultScore').textContent;
+  const type = document.getElementById('resultType').textContent;
+  const text = `J'ai joué au jeu Noir ou Blanc ? de mood — je suis "${type}" avec ${score}% de nuance. Et toi ? 🖤🤍 #moodcollection #NuanceByMood`;
+  if (navigator.share) {
+    navigator.share({ title: 'mood · Noir ou Blanc ?', text }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text).then(() => alert('Résultat copié — colle-le où tu veux !')).catch(() => {});
+  }
+}
+
+function replay() {
+  currentQ = 0;
+  answers = [];
+  document.getElementById('gradientMarker').style.left = '10%';
+  showScreen('intro');
+}
+
+// Init dots hidden at start
+renderDots();
+document.getElementById('dots').style.display = 'none';
+document.getElementById('intro').addEventListener('transitionend', () => {});
+
+// Show dots when game starts
+const originalStart = window.startGame;
+window.startGame = function() {
+  document.getElementById('dots').style.display = 'flex';
+  originalStart();
+};
+</script>
+</body>
+</html>
